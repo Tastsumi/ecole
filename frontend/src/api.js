@@ -1,14 +1,23 @@
 import axios from 'axios';
 
+/**
+ * Configuration de l'instance Axios pour les appels API.
+ * Centraliser la configuration permet de changer l'URL de base facilement.
+ */
 const api = axios.create({
-  baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: 'http://127.0.0.1:8000/api', // URL du serveur Laravel
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
   },
 });
 
-// Interceptor to add token
+/**
+ * INTERCEPTEUR DE REQUÊTE :
+ * Avant chaque envoi de requête au serveur, ce code s'exécute.
+ * Il permet d'ajouter automatiquement le jeton d'authentification (Bearer Token)
+ * si l'utilisateur est connecté.
+ */
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -17,13 +26,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Interceptor to handle errors
+/**
+ * INTERCEPTEUR DE RÉPONSE :
+ * S'exécute après la réception d'une réponse du serveur.
+ * Permet de gérer globalement les erreurs, comme la déconnexion automatique
+ * si le jeton est expiré (Erreur 401).
+ */
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      // Si on reçoit une erreur 401, on nettoie le token local
       localStorage.removeItem('token');
-      // window.location.href = '/login'; // Prevent infinite redirect loop if not on login page
     }
     return Promise.reject(error);
   }

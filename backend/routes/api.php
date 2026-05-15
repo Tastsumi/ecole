@@ -5,23 +5,33 @@ use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\TransactionController;
 use Illuminate\Support\Facades\Route;
 
-// Public routes
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+/**
+ * ROUTES PUBLIQUES :
+ * Ces routes sont accessibles sans être connecté.
+ */
+Route::post('/register', [AuthController::class, 'register']); // Inscription
+Route::post('/login', [AuthController::class, 'login']);       // Connexion
 
-// Protected routes
+/**
+ * ROUTES PROTÉGÉES (Middleware Sanctum) :
+ * L'utilisateur doit obligatoirement être connecté avec un jeton valide
+ * pour accéder à ces fonctionnalités.
+ */
 Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/me', [AuthController::class, 'me']);
+    
+    // AUTHENTIFICATION
+    Route::post('/logout', [AuthController::class, 'logout']); // Déconnexion
+    Route::get('/me', [AuthController::class, 'me']);           // Infos utilisateur connecté
 
-    // Accounts
-    Route::get('/accounts', [AccountController::class, 'index']);
-    Route::post('/accounts', [AccountController::class, 'store']);
-    Route::get('/accounts/{account}', [AccountController::class, 'show']);
+    // GESTION DES COMPTES
+    Route::get('/accounts', [AccountController::class, 'index']);      // Liste des comptes
+    Route::post('/accounts', [AccountController::class, 'store']);     // Création de compte
+    Route::get('/accounts/{account}', [AccountController::class, 'show']); // Détails d'un compte
 
-    // Transactions
-    Route::get('/transactions', [TransactionController::class, 'index']);
-    Route::post('/transactions/deposit', [TransactionController::class, 'deposit']);
-    Route::post('/transactions/withdraw', [TransactionController::class, 'withdraw']);
-    Route::post('/transactions/transfer', [TransactionController::class, 'transfer']);
+    // OPÉRATIONS FINANCIÈRES
+    Route::get('/transactions', [TransactionController::class, 'index']);      // Historique
+    Route::post('/transactions/deposit', [TransactionController::class, 'deposit']);   // Faire un dépôt
+    Route::post('/transactions/withdraw', [TransactionController::class, 'withdraw']); // Faire un retrait
+    Route::post('/transactions/transfer', [TransactionController::class, 'transfer']); // Faire un virement
+
 });
